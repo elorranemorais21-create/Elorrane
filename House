@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>House Romance ULTRA 💘</title>
+<style>
+body{font-family:Arial;background:linear-gradient(135deg,#2b0000,#660000);color:#fff;padding:20px}
+h1{text-align:center;color:#ff4d6d}
+.container{max-width:750px;margin:auto;background:rgba(0,0,0,0.4);padding:20px;border-radius:15px}
+input,textarea{width:100%;padding:10px;margin:6px 0;border:none;border-radius:8px;background:#330000;color:#fff}
+button{padding:10px;border:none;border-radius:8px;background:#ff1a4d;color:#fff;cursor:pointer;margin-top:5px}
+.card{background:rgba(255,0,0,0.2);padding:10px;margin-top:10px;border-radius:10px;border:1px solid #ff4d6d;position:relative}
+.card img{width:60px;height:60px;border-radius:50%;object-fit:cover;margin-bottom:5px}
+.admin{display:none;margin-top:15px;padding:10px;background:#990000;border-radius:10px;text-align:center}
+</style>
+</head>
+<body>
+<h1>💖 House Romance ULTRA 💖</h1>
+<div class="container"><input id="nome" placeholder="Nome">
+<input id="idol" placeholder="Idol">
+<input id="grupo" placeholder="Grupo">
+<input type="date" id="aniversario">
+<input id="cor" placeholder="Cor favorita">
+<input type="file" id="foto">
+<textarea id="extra" placeholder="Sobre você..."></textarea>
+<button onclick="salvar()">Salvar 💘</button><div class="admin" id="admin">
+<h2>👑 Painel ADM 👑</h2>
+<p>Total de membros: <span id="total"></span></p>
+<button onclick="limparTudo()">🗑️ Limpar tudo</button>
+</div><div id="lista"></div>
+</div><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "SUA_API",
+  authDomain: "SEU_DOMINIO",
+  projectId: "SEU_ID",
+  storageBucket: "SEU_BUCKET",
+  messagingSenderId: "SEU_ID",
+  appId: "SEU_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function salvar(){
+const file = document.getElementById('foto').files[0];
+let fotoBase64 = '';
+
+if(file){
+  const reader = new FileReader();
+  reader.onload = async function(){
+    fotoBase64 = reader.result;
+    await salvarDados(fotoBase64);
+  };
+  reader.readAsDataURL(file);
+}else{
+  await salvarDados('');
+}
+}
+
+async function salvarDados(fotoBase64){
+const m={
+nome:nome.value,
+idol:idol.value,
+grupo:grupo.value,
+aniversario:aniversario.value,
+cor:cor.value,
+extra:extra.value,
+foto:fotoBase64
+};
+
+await addDoc(collection(db,"membros"),m);
+verificarADM(m);
+mostrar();
+limpar();
+}
+
+function verificarADM(m){
+if(m.nome.toLowerCase()==='elorane' && m.idol.toLowerCase()==='jungkook'){
+document.getElementById('admin').style.display='block';
+}
+}
+
+async function mostrar(){
+const lista=document.getElementById('lista');
+lista.innerHTML='';
+
+const querySnapshot=await getDocs(collection(db,"membros"));
+let count=0;
+
+querySnapshot.forEach((docItem)=>{
+const m=docItem.data();
+count++;
+lista.innerHTML+=`
+<div class="card">
+${m.foto ? `<img src="${m.foto}">` : ''}
+<strong>${m.nome} — ${m.idol}</strong><br>
+🎤 ${m.grupo}<br>
+🎂 ${m.aniversario}<br>
+🎨 ${m.cor}<br>
+📝 ${m.extra}
+</div>`;
+});
+
+document.getElementById('total').innerText=count;
+}
+
+function limpar(){
+nome.value='';idol.value='';grupo.value='';aniversario.value='';cor.value='';extra.value='';foto.value='';
+}
+
+async function limparTudo(){
+alert('Apague manualmente no Firebase (segurança)');
+}
+
+mostrar();
+</script></body>
+</html>
